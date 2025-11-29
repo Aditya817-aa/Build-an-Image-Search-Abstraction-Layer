@@ -1,0 +1,13 @@
+{
+  "name": "image-search-abstraction-layer",
+  "version": "1.0.0",
+  "description": "Simple Image Search Abstraction Layer using Unsplash",
+  "main": "image-search-server.js",
+  "scripts": {
+    "start": "node image-search-server.js"
+  },
+  "dependencies": {
+    "express": "^4.21.2",
+    "node-fetch": "^2.7.0"
+  }
+}

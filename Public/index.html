@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Image Search Abstraction Layer — Demo</title>
+  <style>
+    body{font-family:Inter, system-ui, -apple-system, 'Segoe UI', Roboto, Arial; margin:0;background:#f6f8fb;color:#0b1220}
+    .wrap{max-width:900px;margin:36px auto;padding:20px;background:#fff;border-radius:10px;box-shadow:0 8px 30px rgba(12,20,40,0.06)}
+    input{padding:10px 12px;width:100%;box-sizing:border-box;border-radius:8px;border:1px solid #e6e9ef}
+    .row{display:flex;gap:8px;margin-top:12px}
+    button{padding:10px 12px;border-radius:8px;border:0;background:#2563eb;color:#fff;cursor:pointer}
+    .results{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px;margin-top:18px}
+    .card{border-radius:8px;overflow:hidden;border:1px solid #eef2ff;background:#fff}
+    .card img{width:100%;height:120px;object-fit:cover;display:block}
+    .card .meta{padding:8px;font-size:0.9rem}
+    .small{color:#64748b;font-size:0.9rem}
+    a{color:#2563eb;text-decoration:none}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h2>Image Search Abstraction Layer — Demo</h2>
+    <p class="small">Enter a query and press Search. This demo hits the local API at <code>/api/imagesearch/:query</code>.</p>
+
+    <div class="row">
+      <input id="q" placeholder="e.g. cats funny" />
+      <button id="search">Search</button>
+    </div>
+
+    <div style="margin-top:10px">
+      <label class="small">Page: <input id="page" type="number" value="1" style="width:78px;padding:6px;border:1px solid #e6e9ef;border-radius:6px"></label>
+    </div>
+
+    <div id="results" class="results"></div>
+
+    <h4 style="margin-top:18px">Recent searches</h4>
+    <div id="recent"></div>
+  </div>
+
+  <script>
+    async function search(){
+      const q = document.getElementById('q').value.trim();
+      const page = document.getElementById('page').value || 1;
+      if(!q) return alert('Enter a search term');
+
+      const res = await fetch(`/api/imagesearch/${encodeURIComponent(q)}?page=${page}`);
+      const data = await res.json();
+      const out = document.getElementById('results');
+      out.innerHTML = '';
+
+      if(data.results && data.results.length){
+        data.results.forEach(it=>{
+          const c = document.createElement('div'); c.className='card';
+          c.innerHTML = `<a href="${it.page}" target="_blank"><img src="${it.thumbnail}" alt="${(it.description||'')}"/></a>
+          <div class="meta"><div>${it.description||'—'}</div><div class="small">by ${it.author||'?'}</div></div>`;
+          out.appendChild(c);
+        });
+      } else {
+        out.innerHTML = '<div class="small">No results</div>';
+      }
+
+      fetch('/api/recent').then(r=>r.json()).then(js=>{
+        const el = document.getElementById('recent'); 
+        el.innerHTML = '';
+        js.forEach(i=>{
+          const d = document.createElement('div'); 
+          d.className='small'; 
+          d.textContent = `${i.term} — ${new Date(i.when).toLocaleString()}`;
+          el.appendChild(d);
+        });
+      });
+    }
+
+    document.getElementById('search').addEventListener('click', search);
+    document.getElementById('q').addEventListener('keydown', e=>{ if(e.key==='Enter') search(); });
+
+    fetch('/api/recent').then(r=>r.json()).then(js=>{
+      const el = document.getElementById('recent'); 
+      el.innerHTML = '';
+      js.forEach(i=>{
+        const d = document.createElement('div'); 
+        d.className='small'; 
+        d.textContent = `${i.term} — ${new Date(i.when).toLocaleString()}`;
+        el.appendChild(d);
+      });
+    });
+  </script>
+</body>
+</html>
